@@ -30,8 +30,12 @@ EXTENSION_TO_CATEGORY = extension_to_category()
 def get_category(file):
     return EXTENSION_TO_CATEGORY.get(file.suffix.lower(), 'other')
 
+def plan_moves(folder, files):
+    return [(file, folder / get_category(file) / file.name) for file in files]
+
+
 if __name__ == "__main__":
     folder = Path("test_folder")
     files = list_files(folder)
-    for file in files:
-        print(f"{file.name} -> {get_category(file)}")
+    for a, b in plan_moves(folder, files):
+        print(a,"\t ->", b)

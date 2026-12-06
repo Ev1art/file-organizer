@@ -1,5 +1,5 @@
 from pathlib import Path
-
+import argparse
 
 CATEGORIES = {
     "images":    [".jpg", ".jpeg", ".png", ".gif"],
@@ -49,15 +49,26 @@ def organize(folder, dry_run=True):
         target = unique_target(target)
         new_plan.append((source, target))
         if not dry_run:
-            # Создаём папку
             target.parent.mkdir(exist_ok=True)
             source.rename(target)
 
     return new_plan
 
-if __name__ == "__main__":
-    folder = Path("test_folder")
+def main():
+    parser = argparse.ArgumentParser(description="Sort files into folders by type.")
+    parser.add_argument("folder", help="folder to organize")
+    parser.add_argument("--apply", action="store_true", help="actually move files")
+    args = parser.parse_args()
 
-    for source, target in organize(folder):
+    folder = Path(args.folder).expanduser() # expanduser transforms "~" to path
+    if not folder.is_dir(): 
+        parser.error(f"folder not found: {folder}")
+
+    for source, target in organize(folder, dry_run=not args.apply):
         print(f"{source} -> {target}")
+
+    if not args.apply: print("Dry run: nothing was moved. Use --apply to move files.")
+
+if __name__ == "__main__":
+    main()
     

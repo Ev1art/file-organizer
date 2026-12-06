@@ -33,9 +33,31 @@ def get_category(file):
 def plan_moves(folder, files):
     return [(file, folder / get_category(file) / file.name) for file in files]
 
+def unique_target(target):
+    candidate = target
+    i = 0
+    while candidate.exists():
+        i += 1
+        candidate = target.parent / f"{target.stem}_{i}{target.suffix}"
+    return candidate
+
+def organize(folder, dry_run=True):
+    files = list_files(folder)
+    plan = plan_moves(folder, files)
+    new_plan = []
+    for source, target in plan:
+        target = unique_target(target)
+        new_plan.append((source, target))
+        if not dry_run:
+            # Создаём папку
+            target.parent.mkdir(exist_ok=True)
+            source.rename(target)
+
+    return new_plan
 
 if __name__ == "__main__":
     folder = Path("test_folder")
-    files = list_files(folder)
-    for a, b in plan_moves(folder, files):
-        print(a,"\t ->", b)
+
+    for source, target in organize(folder):
+        print(f"{source} -> {target}")
+    
